@@ -1,0 +1,66 @@
+# City Capital · 城际富豪
+
+[简体中文](README.md) | **English**
+
+[Play online](https://city-tycoon-cn.celestialgeranium64.chatgpt.site) · [Report an issue](https://github.com/cw422/city-capital/issues) · [MIT License](LICENSE)
+
+City Capital is an original, Chinese-language multiplayer property-trading board game. It features a 48-space board with 32 Chinese city properties across eight regions, supports two to six players, and includes private online rooms, solo play against computer opponents, and local multiplayer.
+
+## Features
+
+- Dice-based movement; city properties, transportation stations and utilities.
+- Property purchases, auctions, rent, balanced construction and trading.
+- Mortgages, debt settlement and bankruptcy.
+- Invite-code rooms, chat and session reconnection on the original device.
+- Shared game engine with server-authoritative rules and revision-based concurrency checks.
+- Zero external npm runtime dependencies.
+
+## Quick start
+
+Install Node.js 22 or later, clone the repository, and start the standalone server:
+
+```bash
+git clone https://github.com/cw422/city-capital.git
+cd city-capital
+npm start
+```
+
+Open http://localhost:3000. To play over your local network, other players can visit the host device's local IP address on port 3000. Create an online room and share its invitation code. Use a reverse proxy with HTTPS for internet-facing deployment.
+
+```bash
+npm test
+npm run build
+```
+
+The tests exercise the game engine and room API. The build generates a Cloudflare Worker entry point.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `public/` | HTML, CSS and browser application |
+| `src/engine.mjs` | Shared rules, map and AI |
+| `src/api.mjs` | Room API and state synchronization |
+| `server.mjs` | Standalone Node server with local room persistence |
+| `src/worker.mjs` | Cloudflare Worker adapter |
+| `drizzle/` | D1 database migration |
+| `scripts/` | Worker build script |
+| `test/` | Automated rule and API tests |
+
+## Deployment
+
+The Node server supports `PORT`, `HOST` and `DATA_DIR` environment variables. The default room-data directory is `.runtime/`, which should not be published or committed.
+
+For Cloudflare Workers, run `npm run build`, create a D1 database, apply the migration in `drizzle/`, and bind the database as `DB`. Copy and customize `wrangler.example.toml` for your own deployment. The generated Worker entry point is `dist/server/index.js`.
+
+Static hosting alone cannot provide cross-device multiplayer, which requires the room API and persistent storage.
+
+## Status and roadmap
+
+This is an early open-source release suitable for private games and experimentation. Public matchmaking, accounts, spectator mode, disconnect timeout handling, automatic turns, moderation, and large-scale load testing are not yet implemented. Public deployments should add rate limiting, room cleanup, storage backups, and appropriate moderation.
+
+Ideas and bug reports are welcome in [Issues](https://github.com/cw422/city-capital/issues). Contributions are welcome via pull requests.
+
+## License
+
+MIT. See [LICENSE](LICENSE). This project uses its own code, interface and game assets, not another game's source code or branding.

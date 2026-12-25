@@ -1,0 +1,12 @@
+node_modules/
+.runtime/
+dist/
+.env
+*.zip
+
+# Local configuration
+.env.*
+.dev.vars*
+wrangler.toml
+wrangler.json*
+.wrangler/

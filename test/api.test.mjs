@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeApi} from '../src/api.mjs';
+const data=new Map();const store={async get(c){return structuredClone(data.get(c)||null)},async insert(r){if(data.has(r.code))return false;data.set(r.code,structuredClone(r));return true},async cas(r,old){if(data.get(r.code)?.rev!==old)return false;data.set(r.code,structuredClone(r));return true}};
+const api=makeApi(store);
+async function request(path,{data,token}={}){const res=await api(new Request('https://example.test'+path,{method:data===undefined?'GET':'POST',headers:{...(token?{'x-room-token':token}:{}),...(data!==undefined?{'content-type':'application/json'}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})}));return {status:res.status,...await res.json()}}
+test('two clients create, join, chat, start, sync and reject other-player action',async()=>{let host=await request('/api/rooms',{data:{name:'Alpha',settings:{capacity:4,bots:1}}});assert.equal(host.status,201);assert(host.token);const path='/api/rooms/'+host.code;let guest=await request(path+'/join',{data:{name:'Beta'}});assert.equal(guest.status,201);assert.notEqual(guest.token,host.token);assert.equal(guest.state.players.length,2);assert.equal((await request(path)).status,401);assert.equal((await request(path,{token:'incorrect'})).status,403);
+ let d=await request(path,{token:host.token});assert.equal(d.state.players.length,2);assert(!JSON.stringify(d).includes(guest.token));
+ let wrong=await request(path+'/action',{token:guest.token,data:{revision:d.revision,command:{type:'start'}}});assert.equal(wrong.status,400);
+ let chat=await request(path+'/action',{token:guest.token,data:{revision:d.revision,command:{type:'chat',text:'你好'}}});assert.equal(chat.status,200);assert.equal(chat.state.chat.at(-1).text,'你好');
+ let stale=await request(path+'/action',{token:host.token,data:{revision:d.revision,command:{type:'start'}}});assert.equal(stale.status,409);
+ let started=await request(path+'/action',{token:host.token,data:{revision:chat.revision,command:{type:'start'}}});assert.equal(started.status,200);assert.equal(started.state.status,'playing');assert.equal(started.state.players.length,3);assert.equal(started.state.players.filter(x=>x.bot).length,1);
+ let g=await request(path,{token:guest.token});assert.equal(g.state.status,'playing');assert.equal(g.id,1);assert.equal(g.revision,started.revision);
+ let refused=await request(path+'/action',{token:guest.token,data:{revision:g.revision,command:{type:'roll'}}});assert.equal(refused.status,400);
+ let roll=await request(path+'/action',{token:host.token,data:{revision:g.revision,command:{type:'roll'}}});assert.equal(roll.status,200);let sync=await request(path,{token:guest.token});assert.deepEqual(sync.state.dice,roll.state.dice);assert.equal(sync.state.players[0].pos,roll.state.players[0].pos);assert.equal(sync.revision,roll.revision);
+});
