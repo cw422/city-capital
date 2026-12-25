@@ -37,8 +37,14 @@ export function property(s,i){return s.properties[i]??null}
 export function assets(s,p){return MAP.map((t,i)=>i).filter(i=>property(s,i)?.owner===p)}
 export function groupSet(i){return MAP.map((t,j)=>t.type==='city'&&t.group===MAP[i].group?j:-1).filter(j=>j>=0)}
 export function monopoly(s,i,p){return MAP[i].type==='city'&&groupSet(i).every(j=>property(s,j)?.owner===p&&!property(s,j).mortgaged)}
-export function buildCost(i){return Math.ceil(MAP[i].price*.5/10)*10}
-export function net(s,p){return p.cash+assets(s,p.id).reduce((a,i)=>a+(s.properties[i].mortgaged?Math.floor(MAP[i].price/2):MAP[i].price)+s.properties[i].level*buildCost(i),0)}
+// v3.0.2: each additional building level costs the land's full list price.
+export function buildCost(i){return Math.ceil(MAP[i].price/10)*10}
+const legacyBuildCost=i=>Math.ceil(MAP[i].price*.5/10)*10;
+// The previous save format stored only a level. Those existing buildings retain
+// their original cost; later upgrades record their actual purchase prices.
+function paidBuildingCosts(i,o){return Array.from({length:o?.level||0},(_,j)=>o.buildPayments?.[j]??legacyBuildCost(i))}
+export function sellHouseValue(s,i){const paid=paidBuildingCosts(i,property(s,i));return Math.floor((paid.at(-1)||0)/2)}
+export function net(s,p){return p.cash+assets(s,p.id).reduce((a,i)=>a+(s.properties[i].mortgaged?Math.floor(MAP[i].price/2):MAP[i].price)+paidBuildingCosts(i,s.properties[i]).reduce((total,cost)=>total+cost,0),0)}
 export const STATION_RENTS=Object.freeze([25,50,100,200]);
 export function stationCount(s,pid){return assets(s,pid).filter(i=>MAP[i].type==='station'&&!property(s,i).mortgaged).length}
 export function rent(s,i){const t=MAP[i],o=property(s,i);if(!o||o.mortgaged)return 0;if(t.type==='station')return STATION_RENTS[stationCount(s,o.owner)-1];if(t.type==='utility')return s.dice.reduce((a,b)=>a+b,0)*(assets(s,o.owner).filter(j=>MAP[j].type==='utility'&&!property(s,j).mortgaged).length===2?10:4);const b=Math.round(t.price*.13/5)*5;return o.level?b*[1,4,10,19,32,48][o.level]:monopoly(s,i,o.owner)?b*2:b}
@@ -90,8 +96,8 @@ export function action(s,pid,cmd,rng=Math.random){asser(s.status==='playing','�
  if(type==='bankrupt'){asser(s.phase==='debt','只有欠款时能够宣告破产');bankrupt(s,p);return s}
  if(type==='trade'){asser(manageable&&s.phase!=='debt','现在不能发起交易');const q=s.players[Number(cmd.to)];asser(q&&q.id!==pid&&!q.out,'交易对象无效');const terms=tradeTerms(s,pid,q.id,cmd);s.trade={from:pid,to:q.id,initiator:pid,...terms,previous:s.message,revision:1,history:[]};tradeHistory(s,s.trade,pid,'发起交易');s.message='等待 '+q.name+' 回应交易';event(s,p.name+' 向 '+q.name+' 发起交易','trade');return s}
  asser(manageable,'现在不能管理资产');const i=Number(cmd.i),o=property(s,i),t=MAP[i];asser(o?.owner===pid&&t?.price,'你不拥有该地产');
- if(type==='build'){asser(s.phase!=='debt'&&t.type==='city'&&monopoly(s,i,pid)&&!o.mortgaged&&o.level<5&&groupSet(i).every(j=>o.level<=property(s,j).level)&&p.cash>=buildCost(i),'需要同省全部城市、足够现金并均衡建设');p.cash-=buildCost(i);o.level++;event(s,p.name+' 升级 '+t.name+' 至 '+(o.level===5?'商业中心':o.level+' 级'),'trade')}
- else if(type==='sellHouse'){asser(o.level>0&&groupSet(i).every(j=>o.level>=property(s,j).level),'请优先出售最高级建筑');o.level--;p.cash+=Math.floor(buildCost(i)/2);event(s,p.name+' 出售 '+t.name+' 的建筑','trade')}
+ if(type==='build'){asser(s.phase!=='debt'&&t.type==='city'&&monopoly(s,i,pid)&&!o.mortgaged&&o.level<5&&groupSet(i).every(j=>o.level<=property(s,j).level)&&p.cash>=buildCost(i),'需要同省全部城市、足够现金并均衡建设');const cost=buildCost(i);asser(cmd.expectedCost===undefined||cmd.expectedCost===cost,'建设费用已调整，请刷新页面后重试');o.buildPayments=[...paidBuildingCosts(i,o),cost];p.cash-=cost;o.level++;event(s,p.name+' 升级 '+t.name+' 至 '+(o.level===5?'商业中心':o.level+' 级')+' · ¥'+cost,'trade')}
+ else if(type==='sellHouse'){asser(o.level>0&&groupSet(i).every(j=>o.level>=property(s,j).level),'请优先出售最高级建筑');const value=sellHouseValue(s,i);o.buildPayments=paidBuildingCosts(i,o).slice(0,-1);o.level--;p.cash+=value;event(s,p.name+' 出售 '+t.name+' 的建筑 · ¥'+value,'trade')}
  else if(type==='mortgage'){asser(!o.mortgaged&&!o.level&&(t.type!=='city'||groupSet(i).every(j=>!(property(s,j)?.level))),'请先出售该省所有建筑');o.mortgaged=true;p.cash+=Math.floor(t.price/2);event(s,p.name+' 抵押 '+t.name,'trade')}
  else if(type==='redeem'){const cost=Math.ceil(t.price*.55);asser(s.phase!=='debt'&&o.mortgaged&&p.cash>=cost,'现金不足或地产未抵押');o.mortgaged=false;p.cash-=cost;event(s,p.name+' 赎回 '+t.name,'trade')}
  else throw Error('未知操作');settle(s,p);return s

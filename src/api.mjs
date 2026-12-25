@@ -1,4 +1,4 @@
-import {newLobby,normalizeSettings,player,start,acting,botCommand,action,asser,event,BOT_NAMES,GAME_VERSION,chooseSymbol,setSymbol,isAutomatic} from './engine.mjs';
+import {newLobby,normalizeSettings,player,start,acting,botCommand,action,asser,event,BOT_NAMES,GAME_VERSION,chooseSymbol,setSymbol,isAutomatic,MAP,buildCost} from './engine.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const codePattern=/^[A-Z2-9]{6}$/;
 const token=()=>crypto.randomUUID()+'-'+crypto.randomUUID();
@@ -12,7 +12,7 @@ export function makeApi(store){
   try{
    const u=new URL(req.url),path=u.pathname.split('/').filter(Boolean),method=req.method;
    if(path[0]!=='api')return null;
-   if(path[1]==='health'&&method==='GET')return json({ok:true,version:'3.0.1'});
+   if(path[1]==='health'&&method==='GET')return json({ok:true,version:'3.0.2'});
    if(req.headers.get('x-city-capital-version')!==String(GAME_VERSION))return json({error:'游戏已升级到 64 格省份版，请刷新页面后重新开局'},409);
    let data={};if(method==='POST'){const body=await req.text();if(body.length>12000)return json({error:'请求太大'},413);try{data=JSON.parse(body)}catch{return json({error:'无效 JSON'},400)}}
    if(path[1]==='rooms'&&path.length===2&&method==='POST'){
@@ -44,7 +44,7 @@ export function makeApi(store){
      if(cmd.type==='settings'){s.settings=normalizeSettings(cmd.settings);s.settings.capacity=Math.max(s.settings.capacity,s.players.length);s.settings.bots=Math.min(s.settings.bots,s.settings.capacity-s.players.length)}
      else if(cmd.type==='start'){const bots=Math.min(s.settings.bots,s.settings.capacity-s.players.length);for(let i=0;i<bots;i++){const j=s.players.length;s.players.push(player(j,BOT_NAMES[j-1],true,chooseSymbol(s.players)))}start(s)}
      else throw Error('房间尚未开局')}
-    }else action(s,id,cmd,rng);
+    }else{if(cmd.type==='build'){const i=Number(cmd.i);asser(MAP[i]?.type==='city'&&cmd.expectedCost===buildCost(i),'建设费用已调整，请刷新页面后重试')}action(s,id,cmd,rng);}
     const previous=r.rev;r.rev++;r.updated=Date.now();r.botAt=botAt(s);if(!await store.cas(r,previous)){const latest=await store.get(code);return json({...result(latest,id),error:'房间状态已更新，请重试'},409)}return json(result(r,id))
    }
    return json({error:'接口不存在'},404)

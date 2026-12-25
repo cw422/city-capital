@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MAP,GAME_VERSION,SIDE,GROUPS,SYMBOLS,boardPosition,groupSet,isAutomatic,offline,current,action,property,rent,STATION_RENTS,stationCount,monopoly,assets,acting,botCommand,net} from '../src/engine.mjs';
+import {MAP,GAME_VERSION,SIDE,GROUPS,SYMBOLS,boardPosition,groupSet,isAutomatic,offline,current,action,property,rent,STATION_RENTS,stationCount,buildCost,sellHouseValue,monopoly,assets,acting,botCommand,net} from '../src/engine.mjs';
 const rand=(a,b)=>{let items=[(a-.5)/6,(b-.5)/6];return ()=>items.shift()??.1};
 const fresh=(auction=true)=>offline({cash:2500,capacity:3,auction,limit:30},'local','Nick');
 test('64 perimeter cells, 44 cities in 11 four-city provinces, 8 event tiles',()=>{
@@ -68,4 +68,27 @@ test('railway station rent doubles per unmortgaged station, including trade, mor
  action(s,0,{type:'redeem',i:d});assert.equal(rent(s,a),200);
  action(s,0,{type:'trade',to:1,give:[d],take:[],pay:-200});action(s,1,{type:'tradeAccept',tradeRevision:1});
  assert.equal(stationCount(s,0),3);assert.equal(rent(s,a),100);assert.equal(stationCount(s,1),1);assert.equal(rent(s,d),25);
+});
+
+test('construction costs full list price per level, tracks actual investment and sells at half cost',()=>{
+ const s=fresh(false),group=groupSet(1);group.forEach(i=>s.properties[i]={owner:0,level:0,mortgaged:false});
+ for(const i of MAP.keys())if(MAP[i].type==='city')assert.equal(buildCost(i),MAP[i].price);
+ const p=s.players[0],initialCash=p.cash,initialNet=net(s,p);
+ action(s,0,{type:'build',i:1,expectedCost:100});assert.equal(p.cash,initialCash-100);assert.equal(net(s,p),initialNet);assert.deepEqual(property(s,1).buildPayments,[100]);
+ assert.equal(sellHouseValue(s,1),50);action(s,0,{type:'sellHouse',i:1});assert.equal(p.cash,initialCash-50);assert.equal(net(s,p),initialNet-50);
+ assert.throws(()=>action(s,0,{type:'build',i:1,expectedCost:50}),/建设费用已调整/);
+ p.cash=99;assert.throws(()=>action(s,0,{type:'build',i:1}));assert.equal(p.cash,99);assert.equal(property(s,1).level,0);
+ p.cash=5000;for(let level=1;level<=5;level++)for(const i of group)action(s,0,{type:'build',i});
+ assert.equal(property(s,1).level,5);assert.equal(property(s,1).buildPayments.length,5);assert.throws(()=>action(s,0,{type:'build',i:1}));
+ assert.equal(sellHouseValue(s,1),50);action(s,0,{type:'sellHouse',i:1});assert.equal(property(s,1).level,4);
+});
+
+test('legacy constructions retain the old cost while new upgrades charge the new cost',()=>{
+ const s=fresh(false),group=groupSet(1),p=s.players[0];group.forEach(i=>s.properties[i]={owner:0,level:1,mortgaged:false});
+ const i=1,oldValue=25,initial=net(s,p);
+ assert.equal(sellHouseValue(s,i),oldValue);
+ assert.equal(initial,p.cash+group.reduce((sum,j)=>sum+MAP[j].price+Math.ceil(MAP[j].price*.5/10)*10,0));
+ action(s,0,{type:'build',i});assert.deepEqual(property(s,i).buildPayments,[50,100]);assert.equal(net(s,p),initial);
+ assert.equal(sellHouseValue(s,i),50);action(s,0,{type:'sellHouse',i});assert.equal(sellHouseValue(s,i),oldValue);assert.equal(net(s,p),initial-50);
+ action(s,0,{type:'sellHouse',i});assert.equal(property(s,i).level,0);assert.equal(net(s,p),initial-75);
 });

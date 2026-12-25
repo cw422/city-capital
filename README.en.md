@@ -6,9 +6,10 @@
 
 City Capital is an original, Chinese-language multiplayer property-trading board game. It features a 64-space board with 44 Chinese city properties in eleven provinces (four per province), supports two to six players, and includes private online rooms, solo play against computer opponents, and local multiplayer.
 
-## v3.0.1 — Province edition
+## v3.0.2 — Province edition
 
 - Expanded map with four chance and four surprise tiles, including one-use rent passes.
+- Construction now costs 100% of the land list price per level (previously about 50%); selling returns half the actual paid cost, preserving the valuation of pre-update buildings. High-contrast numbered badges show levels 1–4 and gold commercial centers at level 5.
 - Railway station rents double for each additional unmortgaged station owned by the same player: ¥25, ¥50, ¥100, ¥200 per station. Mortgaged stations do not collect rent or count toward the multiplier. The station panel shows all tiers.
 - Province color strips and full-tile ownership colors, with hatching for mortgaged properties.
 - Negotiation messages, revised offers and counteroffers with revision-checked acceptance; close or reopen the trade dialog without cancelling the negotiation.
