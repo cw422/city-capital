@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MAP,GAME_VERSION,SIDE,GROUPS,SYMBOLS,boardPosition,groupSet,isAutomatic,offline,current,action,property,rent,monopoly,assets,acting,botCommand,net} from '../src/engine.mjs';
+import {MAP,GAME_VERSION,SIDE,GROUPS,SYMBOLS,boardPosition,groupSet,isAutomatic,offline,current,action,property,rent,STATION_RENTS,stationCount,monopoly,assets,acting,botCommand,net} from '../src/engine.mjs';
 const rand=(a,b)=>{let items=[(a-.5)/6,(b-.5)/6];return ()=>items.shift()??.1};
 const fresh=(auction=true)=>offline({cash:2500,capacity:3,auction,limit:30},'local','Nick');
 test('64 perimeter cells, 44 cities in 11 four-city provinces, 8 event tiles',()=>{
@@ -51,4 +51,21 @@ test('humans choose unique symbols and enable or stop automated play outside the
  action(s,1,{type:'auto',enabled:true});assert(isAutomatic(s.players[1]));assert.equal(botCommand(s),null);
  action(s,0,{type:'auto',enabled:true});assert.equal(botCommand(s).type,'roll');action(s,0,botCommand(s),rand(1,2));
  assert.equal(s.players[0].pos,3);action(s,0,{type:'auto',enabled:false});assert.equal(botCommand(s),null);
+});
+
+test('railway station rent doubles per unmortgaged station, including trade, mortgage and redemption',()=>{
+ const s=offline({capacity:3,cash:2500},'local','Nick');
+ const stations=MAP.map((t,i)=>t.type==='station'?i:-1).filter(i=>i>=0);
+ const [a,b,c,d]=stations;
+ assert.deepEqual(STATION_RENTS,[25,50,100,200]);
+ assert.equal(rent(s,a),0);
+ for(let i=0;i<stations.length;i++){s.properties[stations[i]]={owner:0,level:0,mortgaged:false};assert.equal(stationCount(s,0),i+1);for(const j of stations.slice(0,i+1))assert.equal(rent(s,j),STATION_RENTS[i])}
+ s.players[1].pos=a-3;s.turn=1;s.phase='roll';const ownerCash=s.players[0].cash,visitorCash=s.players[1].cash;
+ action(s,1,{type:'roll'},rand(1,2));
+ assert.equal(s.players[1].pos,a);assert.equal(s.players[0].cash,ownerCash+200);assert.equal(s.players[1].cash,visitorCash-200);
+ s.turn=0;s.phase='roll';action(s,0,{type:'mortgage',i:d});
+ assert.equal(rent(s,d),0);assert.equal(stationCount(s,0),3);assert.equal(rent(s,a),100);
+ action(s,0,{type:'redeem',i:d});assert.equal(rent(s,a),200);
+ action(s,0,{type:'trade',to:1,give:[d],take:[],pay:-200});action(s,1,{type:'tradeAccept',tradeRevision:1});
+ assert.equal(stationCount(s,0),3);assert.equal(rent(s,a),100);assert.equal(stationCount(s,1),1);assert.equal(rent(s,d),25);
 });

@@ -126,3 +126,6 @@ dialog:has(.trade-grid){width:min(620px,calc(100% - 22px))}
  .home-preview .preview-board .tile .t-price{display:none}
  .preview-label div+div{padding-left:7px}
 }
+
+.station-rents .active-tier{background:#244c50;border:1px solid #54ad9d;border-radius:6px;padding:5px 7px;color:#c5f2e6;font-weight:750}
+.station-rents .active-tier strong{color:#e3f8b9}

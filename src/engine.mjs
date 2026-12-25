@@ -22,7 +22,7 @@ export function chooseSymbol(players,requested){const used=new Set(players.map(p
 export function setSymbol(s,pid,symbol){asser(SYMBOLS.includes(symbol),'请选择有效棋子');asser(!s.players.some(p=>p.id!==pid&&p.symbol===symbol),'棋子已被其他玩家使用');s.players[pid].symbol=symbol}
 export const isAutomatic=p=>!!(p?.bot||p?.auto);
 export const BOT_NAMES=['海风','山丘','森林','星辰','云朵'];
-export const TYPES={city:'城市地产',station:'交通枢纽',utility:'公用事业',start:'起点',rest:'公共区域',chance:'机遇',surprise:'惊喜',fund:'城市基金',tax:'城市税费',jail:'监管区'};
+export const TYPES={city:'城市地产',station:'火车站',utility:'公用事业',start:'起点',rest:'公共区域',chance:'机遇',surprise:'惊喜',fund:'城市基金',tax:'城市税费',jail:'监管区'};
 export const DESCRIPTIONS={start:'每次经过或抵达启程，获得起点奖励。',rest:'在这里免费休息。',chance:'触发一张有风险或收益的随机机遇卡。',surprise:'获得一项正面奖励：奖金、免租券或额外移动。',fund:'触发城市基金事件。',tax:'支付 ¥150 城市税费。',jail:'普通到访不会受到监管。被事件送入监管区时，需掷出双骰同点或支付 ¥100 才能离开。'};
 export function normalizeSettings(v={}){return {cash:[1500,2500,3500,5000].includes(+v.cash)?+v.cash:2500,limit:[0,30,50,80,120].includes(+v.limit)?+v.limit:50,bonus:[200,300,400].includes(+v.bonus)?+v.bonus:300,auction:v.auction!==false,capacity:Math.min(6,Math.max(2,Math.round(+v.capacity)||4)),bots:Math.min(5,Math.max(0,Math.round(+v.bots)||0))}}
 export function cleanName(v){return String(v??'').trim().slice(0,14)||'玩家'}
@@ -39,7 +39,9 @@ export function groupSet(i){return MAP.map((t,j)=>t.type==='city'&&t.group===MAP
 export function monopoly(s,i,p){return MAP[i].type==='city'&&groupSet(i).every(j=>property(s,j)?.owner===p&&!property(s,j).mortgaged)}
 export function buildCost(i){return Math.ceil(MAP[i].price*.5/10)*10}
 export function net(s,p){return p.cash+assets(s,p.id).reduce((a,i)=>a+(s.properties[i].mortgaged?Math.floor(MAP[i].price/2):MAP[i].price)+s.properties[i].level*buildCost(i),0)}
-export function rent(s,i){const t=MAP[i],o=property(s,i);if(!o||o.mortgaged)return 0;if(t.type==='station')return 25*2**Math.max(0,assets(s,o.owner).filter(j=>MAP[j].type==='station'&&!property(s,j).mortgaged).length-1);if(t.type==='utility')return s.dice.reduce((a,b)=>a+b,0)*(assets(s,o.owner).filter(j=>MAP[j].type==='utility'&&!property(s,j).mortgaged).length===2?10:4);const b=Math.round(t.price*.13/5)*5;return o.level?b*[1,4,10,19,32,48][o.level]:monopoly(s,i,o.owner)?b*2:b}
+export const STATION_RENTS=Object.freeze([25,50,100,200]);
+export function stationCount(s,pid){return assets(s,pid).filter(i=>MAP[i].type==='station'&&!property(s,i).mortgaged).length}
+export function rent(s,i){const t=MAP[i],o=property(s,i);if(!o||o.mortgaged)return 0;if(t.type==='station')return STATION_RENTS[stationCount(s,o.owner)-1];if(t.type==='utility')return s.dice.reduce((a,b)=>a+b,0)*(assets(s,o.owner).filter(j=>MAP[j].type==='utility'&&!property(s,j).mortgaged).length===2?10:4);const b=Math.round(t.price*.13/5)*5;return o.level?b*[1,4,10,19,32,48][o.level]:monopoly(s,i,o.owner)?b*2:b}
 export function finish(s,reason){s.status='finished';s.phase='finished';s.extra=false;s.auction=null;s.trade=null;s.debt=null;const rank=[...s.players].sort((a,b)=>Number(a.out)-Number(b.out)||net(s,b)-net(s,a));s.winner=rank[0].id;s.message=rank[0].name+' 赢得了比赛！';event(s,reason+' '+s.message,'win')}
 function endPhase(s){s.phase='end';s.message=current(s).name+'，'+(s.extra?'可以再掷一次':'结束回合或管理资产')}
 function payment(s,p,amount,to=null,msg=''){if(amount<=0)return;const transfer=Math.min(p.cash,amount);p.cash-=transfer;if(to!==null)s.players[to].cash+=transfer;event(s,p.name+' '+msg+' ¥'+transfer,'money');if(transfer<amount){s.debt={debtor:p.id,creditor:to,amount:amount-transfer};s.phase='debt';s.message=p.name+' 还需偿付 ¥'+s.debt.amount+'，请出售建筑或抵押资产';s.extra=false}}

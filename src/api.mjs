@@ -12,7 +12,7 @@ export function makeApi(store){
   try{
    const u=new URL(req.url),path=u.pathname.split('/').filter(Boolean),method=req.method;
    if(path[0]!=='api')return null;
-   if(path[1]==='health'&&method==='GET')return json({ok:true,version:'3.0.0'});
+   if(path[1]==='health'&&method==='GET')return json({ok:true,version:'3.0.1'});
    if(req.headers.get('x-city-capital-version')!==String(GAME_VERSION))return json({error:'游戏已升级到 64 格省份版，请刷新页面后重新开局'},409);
    let data={};if(method==='POST'){const body=await req.text();if(body.length>12000)return json({error:'请求太大'},413);try{data=JSON.parse(body)}catch{return json({error:'无效 JSON'},400)}}
    if(path[1]==='rooms'&&path.length===2&&method==='POST'){
