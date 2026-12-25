@@ -1,1 +1,16 @@
-{"name":"metro-capital","version":"2.0.0","private":false,"type":"module","license":"MIT","engines":{"node":">=22"},"scripts":{"start":"node server.mjs","test":"node --test","build":"node scripts/build.mjs"}}
+{
+  "name": "metro-capital",
+  "version": "2.0.0",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
+  }
+}

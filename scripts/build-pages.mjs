@@ -1,0 +1,13 @@
+import {mkdir,rm,cp,readFile,writeFile} from 'node:fs/promises';
+const out='pages-build';
+const input=process.env.CITY_CAPITAL_API||'https://city-tycoon-cn.celestialgeranium64.chatgpt.site';
+const api=new URL(input);
+if(api.protocol!=='https:'||api.username||api.password||api.search||api.hash||api.pathname!=='/')throw Error('CITY_CAPITAL_API must be an HTTPS origin');
+await rm(out,{recursive:true,force:true});
+await mkdir(out,{recursive:true});
+for(const file of ['style.css','app.mjs'])await cp('public/'+file,out+'/'+file);
+await cp('src/engine.mjs',out+'/engine.mjs');
+const html=await readFile('public/index.html','utf8');
+await writeFile(out+'/index.html',html.replace('</head>', '<meta name="city-capital-api" content="'+api.origin+'"></head>'));
+await writeFile(out+'/.nojekyll','');
+console.log('GitHub Pages frontend generated in '+out);

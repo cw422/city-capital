@@ -10,3 +10,5 @@ dist/
 wrangler.toml
 wrangler.json*
 .wrangler/
+
+pages-build/

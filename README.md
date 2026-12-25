@@ -55,6 +55,14 @@ git push -u origin main
 
 Node 适配器默认是单进程部署；不要让多个独立进程同时写同一 JSON 文件目录。公开大规模部署前，应配置反向代理、访问速率限制、房间清理策略与备份。
 
+### GitHub Pages 网页部署
+
+游戏前端支持通过 GitHub Pages 发布。仓库管理员需在 Settings → Pages 中将 Source 设为 GitHub Actions，然后运行 Deploy GitHub Pages 工作流。
+
+发布后，项目页地址为 `https://cw422.github.io/city-capital/`。前端通过 HTTPS 连接已部署联机 API，邀请链接保留 GitHub Pages 项目路径。单机和本地模式无需后端。
+
+使用 `npm run build:pages` 构建静态文件（输出 `pages-build/`）。自行部署其他后台时，可设置 `CITY_CAPITAL_API` 为后台 HTTPS origin，并在 Worker 中通过 `PAGES_ORIGIN` 环境变量允许对应前端 origin。
+
 ### Cloudflare Workers + D1
 执行 `npm run build`，生成 `dist/server/index.js`。创建自己的 D1 数据库、应用 `drizzle/0000_rooms.sql`，将 D1 绑定为 `DB`。使用支持 Workers 的部署工具发布该入口（示例配置见 `wrangler.example.toml`，需替换数据库 ID 后使用）。 
 Worker 将 Web 界面与共享引擎打包为独立 ES module，无需静态资源外部依赖。

@@ -53,7 +53,9 @@ The Node server supports `PORT`, `HOST` and `DATA_DIR` environment variables. Th
 
 For Cloudflare Workers, run `npm run build`, create a D1 database, apply the migration in `drizzle/`, and bind the database as `DB`. Copy and customize `wrangler.example.toml` for your own deployment. The generated Worker entry point is `dist/server/index.js`.
 
-Static hosting alone cannot provide cross-device multiplayer, which requires the room API and persistent storage.
+GitHub Pages can serve the frontend: enable GitHub Actions as the publishing source in Settings → Pages, then run the Deploy GitHub Pages workflow. The intended project URL is `https://cw422.github.io/city-capital/`.
+
+Run `npm run build:pages` to generate `pages-build/`. The frontend connects to the hosted HTTPS room API. Set `CITY_CAPITAL_API` to a separate HTTPS backend origin if self-hosting and configure its Worker `PAGES_ORIGIN` environment variable to allow your frontend origin. Static hosting alone cannot provide cross-device multiplayer, which requires the room API and persistent storage.
 
 ## Status and roadmap
 
