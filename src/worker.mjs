@@ -8,7 +8,7 @@ function d1Store(db){
 const PAGES_ORIGIN='https://cw422.github.io';
 function cors(origin,env){
  if(origin!==(env.PAGES_ORIGIN||PAGES_ORIGIN))return null;
- return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Room-Token, Authorization','Access-Control-Max-Age':'600','Vary':'Origin'};
+ return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Room-Token, X-City-Capital-Version, Authorization','Access-Control-Max-Age':'600','Vary':'Origin'};
 }
 export default {async fetch(request,env){const u=new URL(request.url);if(u.pathname.startsWith('/api/')){
  const headers=cors(request.headers.get('Origin'),env);

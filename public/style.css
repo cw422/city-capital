@@ -4,3 +4,125 @@
 @media(max-width:950px){.home{grid-template-columns:1fr;gap:0;min-height:0;padding:35px 24px;max-width:700px}.home-copy{max-width:none}.home-preview{min-height:0;margin-top:24px}.home h1{font-size:64px}.action-stack,.input-group{max-width:none}.game{grid-template-columns:minmax(0,1fr) 260px}.left-rail{grid-column:1/-1;grid-row:1;display:block}.left-rail .stats-panel,.left-rail .manage-panel{display:none}.player-panel .panel-head{display:none}.player-list{flex-direction:row;overflow:auto;padding:8px}.player-row{min-width:135px;flex:1}.stage{grid-row:2}.right-rail{grid-row:2}.board-shell{min-width:540px}.topbar{padding:0 14px}.top-center{display:none}}
 @media(max-width:700px){.game{display:flex;flex-direction:column;gap:10px;padding:9px}.left-rail,.stage,.right-rail{width:100%}.right-rail{display:grid;grid-template-columns:1fr 1fr;gap:9px}.right-rail .feed-panel{grid-column:1/-1}.right-rail .mobile-actions-panel{grid-column:1/-1}.stage-frame{padding:5px}.board-shell{min-width:550px}.mobile-turn{display:block;margin:8px 0}.mobile-turn .turn-box{width:100%;display:grid;grid-template-columns:1fr auto;padding:11px 13px;gap:6px 8px;text-align:left}.mobile-turn .turn-title{justify-content:flex-start;font-size:14px}.mobile-turn .dice-wrap{margin:0;grid-column:2;grid-row:1/3}.mobile-turn .dice{width:35px;height:35px;font-size:35px;border-radius:8px}.mobile-turn .turn-message{justify-content:flex-start;min-height:0;font-size:12px}.mobile-turn .turn-actions{grid-column:1/-1;margin:0}.board-center .center-logo strong{font-size:45px}.board-center .center-logo{margin-bottom:20px}.board-center .legend{font-size:11px}.board-center{gap:16px}.stage-foot{font-size:11px}.lobby-wrap{display:block;margin:18px auto;padding:0 12px}.lobby-main{padding:16px;margin-bottom:12px}.lobby-side{gap:12px}.lobby-grid{gap:8px}.topbar{height:61px;padding:0 10px}.logo{width:32px;height:32px;border-radius:8px;padding:6px}.brand{font-size:17px;gap:7px}.brand small{font-size:8px;letter-spacing:1.5px}.topbar nav{gap:2px}.ghost,.small-outline{font-size:11px;padding:6px}.home{padding:25px 15px}.home h1{font-size:53px}.home-copy>p{font-size:16px}.home-preview{padding:14px;margin-top:20px}.preview-label{font-size:10px;right:3px;padding:8px 10px;bottom:5px;gap:10px}.preview-label strong{font-size:17px}.preview-label small{font-size:9px}.preview-board{border-width:4px}.preview-board .t-name{font-size:6px!important}.preview-board .t-price{font-size:6px!important}.preview-board .t-symbol{font-size:9px!important}.preview-board .tile{padding:3px 0 1px}.preview-board .groupbar{height:3px!important}.preview-board .center-logo strong{font-size:24px}.preview-board .legend{display:none}.home-footer{margin-top:18px}.right-rail .panel-body{padding:10px}.right-rail .property-data{grid-template-columns:1fr}.right-rail .property-banner h3{font-size:18px}.right-rail .property-note{font-size:12px}.player-row{min-width:130px}}
 @media(max-width:400px){.right-rail{grid-template-columns:1fr}.right-rail .property-data{grid-template-columns:1fr 1fr}.stage-head strong{font-size:14px}.stage-head span{font-size:10px}.brand small{letter-spacing:1px}.topbar nav #sound{display:none}}
+
+/* Province edition — 64 cells, independent province and ownership encodings. */
+body{min-width:320px}
+.board-grid{grid-template-columns:1.25fr repeat(15,minmax(0,1fr)) 1.25fr;grid-template-rows:1.25fr repeat(15,minmax(0,1fr)) 1.25fr;gap:2px}
+.board-center{grid-area:2/2/17/17}
+.board-shell{min-width:660px}
+.stage-frame{max-height:calc(100dvh - 146px);overscroll-behavior:contain;scrollbar-width:thin}
+.tile{padding:8px 0 3px;border-radius:2px}
+.tile .groupbar{height:6px;border-bottom:1px solid #ffffff65;z-index:1}
+.tile .t-name{font-size:clamp(9px,.77vw,13px);letter-spacing:-.5px}
+.tile .t-price{font-size:clamp(8px,.65vw,10px);margin-top:2px}
+.tile .t-symbol{font-size:clamp(12px,1.45vw,20px);margin-bottom:1px}
+.tile.corner .t-name{font-size:clamp(8px,.72vw,12px)}
+.tile.corner .t-symbol{font-size:clamp(13px,1.6vw,23px)}
+.tile.owned{background:var(--owner);color:#142338;border-color:#ffffff70}
+.tile.owned .t-price,.tile.owned .t-symbol{color:#25384b}
+.tile.owned:hover,.tile.owned.selected{background:var(--owner);border-color:white;box-shadow:inset 0 0 0 2px white}
+.tile .owner{left:auto;right:2px;bottom:1px;top:auto;width:12px;height:12px;line-height:12px;background:#182c45e8;color:#fff;border-radius:50%;font-size:9px;display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff80}
+.tile.mortgaged{opacity:1;background:repeating-linear-gradient(135deg,#ffffff24 0 4px,#17283e33 4px 8px),var(--owner,#cbd9e4)}
+.tile.mortgaged:hover,.tile.mortgaged.selected{background:repeating-linear-gradient(135deg,#ffffff24 0 4px,#17283e33 4px 8px),var(--owner,#cbd9e4)}
+.tile.surprise{background:#f8e4ad}
+.tile.surprise .t-symbol{color:#a46617}
+.tile .buildings{top:7px;height:6px;gap:2px}
+.tile .buildings i{width:4px;height:4px}
+.tile .buildings i.hotel{width:8px;height:5px}
+.piece{width:19px;height:19px;font-size:11px;border-width:1.5px;box-shadow:0 2px 0 #182132,0 2px 5px #0007}
+.piece.active{outline-width:2px}
+.map-button{background:#24354a;color:#e0eaf5;padding:7px 9px;border:1px solid #435a72;border-radius:7px;font-size:12px;min-height:32px;white-space:nowrap}
+.mobile-tools,.mobile-actions-panel{display:none}
+.symbol-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.symbol-option{min-width:0;min-height:37px;background:#1a2a40;border:1px solid #435972;color:#e3eff8;border-radius:8px;font-size:20px;display:grid;place-items:center}
+.symbol-option.chosen{background:#204e55;border-color:#79e6d5;color:#a4f7e9;box-shadow:inset 0 0 0 1px #79e6d5}
+.lobby-symbols{margin:16px 0 19px}
+.lobby-symbols h3,.trade-heading{font-size:14px;margin:12px 0 8px;color:#c9e1ed}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.dialog-heading h2{margin:0}
+.dialog-close{background:#2d4056;color:#e4eef6;border:1px solid #49637c;width:34px;height:34px;flex-shrink:0;font-size:23px;border-radius:9px}
+.dialog-toast{background:#f4d9ab;color:#5a3416;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:750;margin:9px 0 0;position:sticky;bottom:0;z-index:2}
+dialog:has(.trade-grid){width:min(620px,calc(100% - 22px))}
+.trade-side{max-height:230px;min-width:0}
+.trade-side label{padding:5px 0;margin:3px 0;line-height:1.4}
+.trade-side input{flex:none;width:18px;height:18px}
+.trade-side p{margin:5px 0;font-size:13px}
+.trade-cash{padding:10px;background:#172c42;border-radius:9px;color:#f5d484;font-weight:800}
+.negotiation-history{max-height:140px;overflow:auto;overscroll-behavior:contain;background:#122137;padding:8px 10px;border-radius:9px}
+.negotiation-line{color:#aec5d5;font-size:12px;line-height:1.5;padding:5px 0;overflow-wrap:anywhere;border-bottom:1px solid #3c526555}
+.negotiation-line strong{color:#90e2d4}
+.negotiation-input{display:flex;gap:6px;margin-top:8px}
+.negotiation-input input{flex:1;min-width:0}
+.negotiation-input button{padding:8px 12px;min-height:40px}
+.asset-select select{margin-bottom:4px}
+.overview .board-shell{margin:0;min-width:0}
+@media(max-width:950px),(max-height:570px) and (pointer:coarse){
+ .game{display:flex;flex-direction:column;gap:10px;padding:9px}
+ .left-rail,.stage,.right-rail{width:100%}
+ .left-rail .stats-panel,.left-rail .manage-panel{display:none}
+ .player-panel .panel-head{display:none}
+ .player-list{flex-direction:row;overflow-x:auto;padding:8px;scrollbar-width:thin}
+ .player-row{min-width:130px;flex:1}
+ .right-rail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .right-rail .feed-panel{grid-column:auto}
+ .right-rail .mobile-actions-panel{display:none}
+ .mobile-turn{display:block;margin:8px 0}
+ .mobile-turn .turn-box{width:100%;display:grid;grid-template-columns:1fr auto;padding:10px 12px;gap:5px 10px;text-align:left}
+ .mobile-turn .turn-title{justify-content:flex-start;font-size:14px}
+ .mobile-turn .dice-wrap{margin:0;grid-column:2;grid-row:1/3}
+ .mobile-turn .dice{width:35px;height:35px;font-size:35px;border-radius:8px}
+ .mobile-turn .turn-message{justify-content:flex-start;min-height:0;font-size:13px}
+ .mobile-turn .turn-actions{grid-column:1/-1;margin:3px 0 0}
+ .mobile-turn .turn-actions button{min-height:42px}
+ .mobile-tools{display:block;margin:7px 0 9px}
+ .mobile-actionbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .mobile-actionbar button{font-size:12px;padding:8px 3px;min-height:40px;white-space:normal}
+ .stage-frame{padding:5px;max-height:54dvh;min-height:180px;overflow:auto;touch-action:pan-x pan-y}
+ .stage-frame.overview{max-height:none;min-height:0}
+ .stage-controls{gap:4px}
+ .stage-controls .tiny{width:30px;height:32px}
+ .stage-controls .map-button{padding:7px}
+ .board-center .center-logo{margin-bottom:4px}
+ .board-center .center-logo strong{font-size:clamp(25px,5vw,46px)}
+ .board-center .legend{font-size:10px}
+ .board-center{gap:12px}
+ .overview .board-grid{gap:1px;border-width:1px}
+ .overview .tile{padding:3px 0 1px;border:0}
+ .overview .tile .groupbar{height:3px;border-bottom:0}
+ .overview .tile .t-name{font-size:clamp(5px,1.65vw,10px);letter-spacing:-.5px}
+ .overview .tile.corner .t-name{font-size:clamp(5px,1.45vw,9px)}
+ .overview .tile .t-price{display:none}
+ .overview .tile .t-symbol{font-size:clamp(7px,2.2vw,14px);margin:0}
+ .overview .tile .owner{width:7px;height:7px;font-size:6px;line-height:7px;right:0;bottom:0}
+ .overview .tile .buildings{top:3px;gap:1px;height:3px}
+ .overview .tile .buildings i{width:2px;height:2px}
+ .overview .tile .buildings i.hotel{width:4px;height:3px}
+ .overview .piece{width:12px;height:12px;font-size:7px;border-width:1px;box-shadow:0 1px 2px #0008}
+ .overview .piece.active{outline-width:1px}
+ .overview .board-center{padding:8px;gap:7px}
+ .overview .center-logo .city-caption{font-size:7px;letter-spacing:1px}
+ .overview .center-logo .center-sub{font-size:9px}
+ .overview .board-center .legend{font-size:8px;gap:3px 5px}
+ .overview .legend i{width:5px;height:5px}
+ .topbar{padding:0 9px}
+ dialog{padding:17px;width:calc(100% - 18px);max-height:88dvh;overscroll-behavior:contain}
+ .modal-actions{gap:7px;margin-top:14px}
+ .modal-actions button{flex:1 1 auto;font-size:13px;padding:10px 12px;min-height:43px}
+ .symbol-option{min-height:42px}
+ .trade-side input{width:20px;height:20px}
+}
+@media(max-width:520px){
+ .right-rail{grid-template-columns:1fr}
+ .right-rail .property-data{grid-template-columns:1fr 1fr}
+ .right-rail .feed-panel{grid-column:auto}
+ .stage-head{height:auto;min-height:32px;gap:5px}
+ .stage-controls #zoom{font-size:10px}
+ .trade-grid{gap:6px}
+ .trade-side{padding:8px;max-height:185px}
+ .trade-side label{font-size:12px;overflow-wrap:anywhere}
+ .symbol-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+ .symbol-option{font-size:18px;min-height:35px}
+ .home-preview .preview-board .tile .t-name{font-size:5px!important}
+ .home-preview .preview-board .tile .t-price{display:none}
+ .preview-label div+div{padding-left:7px}
+}

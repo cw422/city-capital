@@ -2,9 +2,20 @@
 
 [简体中文](README.md) | **English**
 
-[Play online](https://city-tycoon-cn.celestialgeranium64.chatgpt.site) · [Report an issue](https://github.com/cw422/city-capital/issues) · [MIT License](LICENSE)
+[Play online (GitHub Pages)](https://cw422.github.io/city-capital/) · [Alternate entrance](https://city-tycoon-cn.celestialgeranium64.chatgpt.site) · [Report an issue](https://github.com/cw422/city-capital/issues) · [MIT License](LICENSE)
 
-City Capital is an original, Chinese-language multiplayer property-trading board game. It features a 48-space board with 32 Chinese city properties across eight regions, supports two to six players, and includes private online rooms, solo play against computer opponents, and local multiplayer.
+City Capital is an original, Chinese-language multiplayer property-trading board game. It features a 64-space board with 44 Chinese city properties in eleven provinces (four per province), supports two to six players, and includes private online rooms, solo play against computer opponents, and local multiplayer.
+
+## v3.0.0 — Province edition
+
+- Expanded map with four chance and four surprise tiles, including one-use rent passes.
+- Province color strips and full-tile ownership colors, with hatching for mortgaged properties.
+- Negotiation messages, revised offers and counteroffers with revision-checked acceptance; close or reopen the trade dialog without cancelling the negotiation.
+- Select from 16 distinct tokens in the lobby or during play.
+- Mobile overview, zoom, pan, location controls, quick actions and tile detail dialogs.
+- Toggle manual autopilot at any time; online autopilot advances while at least one client is polling the room.
+
+**Upgrade:** v2 rooms and local saves cannot be migrated to the new board; create a new game. The API checks the frontend protocol version.
 
 ## Features
 
@@ -59,7 +70,7 @@ Run `npm run build:pages` to generate `pages-build/`. The frontend connects to t
 
 ## Status and roadmap
 
-This is an early open-source release suitable for private games and experimentation. Public matchmaking, accounts, spectator mode, disconnect timeout handling, automatic turns, moderation, and large-scale load testing are not yet implemented. Public deployments should add rate limiting, room cleanup, storage backups, and appropriate moderation.
+This is an early open-source release suitable for private games and experimentation. Public matchmaking, accounts, spectator mode, disconnect timeout handling, automatic disconnect-triggered autopilot, moderation, and large-scale load testing are not yet implemented. Public deployments should add rate limiting, room cleanup, storage backups, and appropriate moderation.
 
 Ideas and bug reports are welcome in [Issues](https://github.com/cw422/city-capital/issues). Contributions are welcome via pull requests.
 
